@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PQ Validation System – Operating Room</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #eef2f5;
+    padding: 20px;
+}
+.container {
+    max-width: 900px;
+    margin: auto;
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+}
+h1 {
+    text-align: center;
+}
+.section {
+    border-top: 1px solid #ddd;
+    padding-top: 20px;
+    margin-top: 20px;
+}
+label {
+    font-weight: bold;
+}
+input {
+    width: 150px;
+    padding: 6px;
+    margin: 5px 0;
+}
+.result {
+    margin-top: 10px;
+    padding: 12px;
+    border-radius: 8px;
+    font-weight: bold;
+    display: inline-block;
+}
+.blue { background: #2196F3; color: white; }
+.red { background: #F44336; color: white; }
+.orange { background: #FF9800; color: white; }
+.arrow {
+    font-size: 28px;
+    margin-left: 10px;
+}
+footer {
+    margin-top: 30px;
+    text-align: center;
+    color: #555;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Operating Room PQ Validation System</h1>
+
+<!-- ================= VELOCITY ================= -->
+<div class="section">
+<h3>LTF Air Velocity (m/s)</h3>
+<input type="number" step="0.01" id="vel">
+<button onclick="checkVelocity()">Validate</button>
+<div id="velResult"></div>
+</div>
+
+<!-- ================= PRESSURE ================= -->
+<div class="section">
+<h3>Pressure Differential ΔP (Pa)</h3>
+<input type="number" step="0.1" id="dp">
+<button onclick="checkPressure()">Validate</button>
+<div id="dpResult"></div>
+</div>
+
+<!-- ================= TEMPERATURE ================= -->
+<div class="section">
+<h3>Temperature (°C)</h3>
+<input type="number" step="0.1" id="temp">
+<button onclick="checkTemp()">Validate</button>
+<div id="tempResult"></div>
+</div>
+
+<!-- ================= HUMIDITY ================= -->
+<div class="section">
+<h3>Humidity (%)</h3>
+<input type="number" step="1" id="hum">
+<button onclick="checkHumidity()">Validate</button>
+<div id="humResult"></div>
+</div>
+
+<!-- ================= PARTICLES ================= -->
+<div class="section">
+<h3>Particle Count – ISO 7</h3>
+<label>≥ 0.5 µm:</label>
+<input type="number" id="p05"><br>
+<label>≥ 5.0 µm:</label>
+<input type="number" id="p5"><br>
+<button onclick="checkParticles()">Validate</button>
+<div id="partResult"></div>
+</div>
+
+<footer>
+DIN 1946-4 | ASHRAE 170 | ISO 14644<br>
+Validation Engineer Tool
+</footer>
+
+</div>
+
+<script>
+function resultBox(msg, color) {
+    return `<div class="result ${color}">${msg}<span class="arrow">⬇️</span></div>`;
+}
+
+// Velocity
+function checkVelocity() {
+    let v = parseFloat(vel.value);
+    velResult.innerHTML =
+        v >= 0.20 && v <= 0.30 ? resultBox("ACCEPTABLE", "blue") :
+        v < 0.20 ? resultBox("LOW VELOCITY", "red") :
+        resultBox("HIGH VELOCITY", "orange");
+}
+
+// Pressure
+function checkPressure() {
+    let dp = parseFloat(document.getElementById("dp").value);
+    dpResult.innerHTML =
+        dp >= 10 ? resultBox("POSITIVE PRESSURE OK", "blue") :
+        resultBox("PRESSURE NOT SUFFICIENT", "red");
+}
+
+// Temperature
+function checkTemp() {
+    let t = parseFloat(temp.value);
+    tempResult.innerHTML =
+        t >= 20 && t <= 24 ? resultBox("TEMPERATURE OK", "blue") :
+        t < 20 ? resultBox("TEMPERATURE LOW", "red") :
+        resultBox("TEMPERATURE HIGH", "orange");
+}
+
+// Humidity
+function checkHumidity() {
+    let h = parseFloat(hum.value);
+    humResult.innerHTML =
+        h >= 30 && h <= 60 ? resultBox("HUMIDITY OK", "blue") :
+        h < 30 ? resultBox("HUMIDITY LOW", "red") :
+        resultBox("HUMIDITY HIGH", "orange");
+}
+
+// Particles
+function checkParticles() {
+    let p05 = parseInt(p05.value);
+    let p5  = parseInt(p5.value);
+    let limit05 = 352000;
+    let limit5  = 2930;
+
+    partResult.innerHTML =
+        (p05 <= limit05 && p5 <= limit5)
+        ? resultBox("ISO 7 COMPLIANT", "blue")
+        : resultBox("ISO 7 NOT COMPLIANT", "red");
+}
+</script>
+
+</body>
+</html>
